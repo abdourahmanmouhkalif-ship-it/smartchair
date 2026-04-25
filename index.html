@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSmart - الكرسي الذكي للتعليم</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Cairo', 'sans-serif'] },
+                    colors: {
+                        primary: '#2563eb',
+                        secondary: '#8b5cf6',
+                        accent: '#06b6d4',
+                        dark: '#0f172a',
+                        surface: '#1e293b'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        body { background-color: #f8fafc; overflow-x: hidden; }
+        .glass { background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.3); }
+        .dark-glass { background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .gradient-text { background: linear-gradient(135deg, #2563eb, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        
+        @keyframes ticker { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .animate-ticker { animation: ticker 25s linear infinite; }
+        
+        .tab-active { background: rgba(37, 99, 235, 0.2) !important; color: #06b6d4 !important; border-bottom: 2px solid #06b6d4 !important; }
+        .stu-icon-active { background: #2563eb !important; color: white !important; transform: scale(1.1); box-shadow: 0 0 15px rgba(37, 99, 235, 0.4); }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
+        
+        .nav-link { position: relative; }
+        .nav-link::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 2px; background: #2563eb; transition: width 0.3s; }
+        .nav-link:hover::after { width: 100%; }
+    </style>
+</head>
+<body class="font-sans antialiased text-right">
+
+    <!-- شريط الأخبار العلوي -->
+    <div class="fixed top-0 w-full z-[60] bg-primary text-white py-2 text-[10px] sm:text-xs font-bold overflow-hidden border-b border-blue-700">
+        <div class="flex animate-ticker whitespace-nowrap gap-16 items-center">
+            <span><i class="fa-solid fa-fire-flame-curved text-yellow-400"></i> إطلاق الإصدار 1.0 الرسمي! 🚀</span>
+            <span><i class="fa-solid fa-gift text-cyan-300"></i> خصم خاص للمدارس والجامعات لفترة محدودة 🎁</span>
+            <span><i class="fa-solid fa-user-doctor text-green-300"></i> معتمد طبياً لحماية العمود الفقري 🩺</span>
+            <span><i class="fa-solid fa-microchip text-purple-300"></i> تقنية AI مدمجة في كل كرسي 🤖</span>
+        </div>
+    </div>
+
+    <!-- القائمة الرئيسية المحدثة (Navbar) -->
+    <nav class="fixed top-8 w-full z-50 px-4 sm:px-6">
+        <div class="max-w-7xl mx-auto glass rounded-full px-4 sm:px-8 py-3 flex justify-between items-center shadow-xl border border-white/40">
+            
+            <!-- الشعار والاسم -->
+            <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+                <div class="w-10 h-10 sm:w-11 sm:h-11">
+                    <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+                        <defs>
+                            <linearGradient id="navGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#2563eb" />
+                                <stop offset="100%" stop-color="#8b5cf6" />
+                            </linearGradient>
+                        </defs>
+                        <polygon points="35,20 15,30 35,40 55,30" fill="url(#navGrad)" />
+                        <path d="M 55,30 L 62,45" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round" fill="none" />
+                        <circle cx="62" cy="47" r="2.5" fill="#10b981" />
+                        <path d="M 35,40 L 35,70 L 65,70" fill="none" stroke="url(#navGrad)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+                        <circle cx="65" cy="70" r="4.5" fill="#06b6d4" />
+                    </svg>
+                </div>
+                <span class="text-xl sm:text-2xl font-black text-dark tracking-tighter">EduSmart</span>
+            </div>
+            
+            <!-- روابط الأقسام (تظهر في الشاشات المتوسطة والكبيرة) -->
+            <div class="hidden md:flex items-center gap-6 font-bold text-gray-600 text-[13px] border-l border-gray-200 pl-6 ml-4">
+                <a href="#student-screen" class="nav-link hover:text-primary transition flex items-center gap-1.5"><i class="fa-solid fa-tablet-screen-button text-[10px] opacity-40"></i> شاشة الطالب</a>
+                <a href="#discover" class="nav-link hover:text-primary transition flex items-center gap-1.5"><i class="fa-solid fa-chalkboard-user text-[10px] opacity-40"></i> شاشة الأستاذ</a>
+                <a href="#team" class="nav-link hover:text-primary transition flex items-center gap-1.5"><i class="fa-solid fa-users text-[10px] opacity-40"></i> فريق الطلاب</a>
+                <a href="#contact" class="nav-link hover:text-primary transition flex items-center gap-1.5"><i class="fa-solid fa-headset text-[10px] opacity-40"></i> تواصل معنا</a>
+            </div>
+
+            <!-- زر اطلب الآن -->
+            <div class="flex items-center gap-3">
+                <button onclick="document.getElementById('order').scrollIntoView()" class="bg-primary text-white px-5 sm:px-8 py-2.5 rounded-full font-black text-xs sm:text-sm hover:bg-dark transition shadow-lg shadow-blue-500/20 active:scale-95 transform whitespace-nowrap">
+                    اطلب الآن
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- البداية (Hero Section) -->
+    <section id="hero" class="relative pt-48 sm:pt-56 pb-24 overflow-hidden">
+        <div class="absolute top-20 right-0 w-96 h-96 bg-primary/10 rounded-full blur-[100px] -z-10"></div>
+        <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
+            <div class="space-y-8 text-right">
+                <div class="flex items-center gap-4 mb-4">
+                    <div class="w-16 h-16 bg-white p-2 rounded-2xl shadow-xl flex items-center justify-center animate-bounce">
+                        <svg viewBox="0 0 100 100" class="w-full h-full">
+                            <polygon points="35,20 15,30 35,40 55,30" fill="#2563eb" />
+                            <path d="M 35,40 L 35,70 L 65,70" fill="none" stroke="#2563eb" stroke-width="6" />
+                            <circle cx="65" cy="70" r="4.5" fill="#06b6d4" />
+                        </svg>
+                    </div>
+                    <span class="bg-blue-100 text-primary px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest">ابتكار طلابي متميز</span>
+                </div>
+                <h1 class="text-4xl sm:text-5xl lg:text-7xl font-black leading-tight text-dark">
+                    صممنا لك <span class="gradient-text">كرسي ذكي بشاشته</span> لتعليم مميز وتسهيل وتيسير لجميع المجالات
+                </h1>
+                <p class="text-lg sm:text-xl text-gray-500 leading-relaxed max-w-xl">
+                    نظام تعليمي متكامل يعتني بصحة الطالب البدنية ويرفع كفاءته العلمية باستخدام أحدث تقنيات الذكاء الاصطناعي والمزامنة المباشرة.
+                </p>
+                <div class="pt-4">
+                    <button onclick="document.getElementById('discover').scrollIntoView()" class="bg-primary text-white px-10 py-5 rounded-2xl font-black text-lg shadow-2xl hover:scale-105 transition transform">
+                        اكتشف المنتج <i class="fa-solid fa-arrow-left mr-2"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="relative animate-float hidden lg:block">
+                <div class="bg-white p-8 rounded-[3rem] shadow-2xl border border-white/50">
+                    <svg viewBox="0 0 400 500" class="w-full h-auto drop-shadow-2xl">
+                        <defs>
+                            <linearGradient id="chairGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#2563eb" />
+                                <stop offset="100%" stop-color="#8b5cf6" />
+                            </linearGradient>
+                        </defs>
+                        <rect x="150" y="50" width="100" height="180" rx="20" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="4"/>
+                        <rect x="120" y="230" width="160" height="40" rx="10" fill="url(#chairGrad)"/>
+                        <path d="M 140 270 L 100 450 M 240 270 L 280 450" stroke="#475569" stroke-width="8" stroke-linecap="round"/>
+                        <path d="M 280 230 C 350 200, 380 150, 320 80" fill="none" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/>
+                        <rect x="250" y="40" width="100" height="70" rx="10" fill="#0f172a" stroke="#06b6d4" stroke-width="2"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- محاكي الأستاذ (Teacher Simulator) -->
+    <section id="discover" class="py-24 bg-dark relative overflow-hidden text-white text-right">
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl lg:text-6xl font-black mb-6">لوحة تحكم الأستاذ</h2>
+                <p class="text-gray-400">إدارة شاملة لجميع الطلاب ومراقبة الأداء لحظياً.</p>
+            </div>
+
+            <div id="sim-container" class="grid lg:grid-cols-2 gap-12 items-start">
+                <div id="sim-chair" class="bg-white/5 border border-white/10 p-10 rounded-[3rem] flex flex-col items-center justify-center min-h-[500px] relative overflow-hidden">
+                    <div class="bg-green-500/20 text-green-400 px-4 py-2 rounded-full text-xs font-bold border border-green-500/30 mb-8">
+                        <i class="fa-solid fa-wifi animate-pulse ml-2"></i> النظام نشط
+                    </div>
+                    <svg viewBox="0 0 400 500" class="w-56 h-auto animate-float">
+                        <rect x="150" y="50" width="100" height="180" rx="20" fill="#1e293b" stroke="#3b82f6" stroke-width="4"/>
+                        <rect x="120" y="230" width="160" height="40" rx="10" fill="#2563eb"/>
+                        <circle cx="200" cy="140" r="10" fill="#06b6d4" class="animate-pulse"/>
+                    </svg>
+                </div>
+
+                <div id="sim-dash" class="dark-glass rounded-[2.5rem] p-8 shadow-2xl">
+                    <div class="flex justify-between items-center mb-8 border-b border-white/10 pb-6 text-white">
+                        <div class="flex items-center gap-4">
+                            <div class="bg-primary p-3 rounded-2xl"><i class="fa-solid fa-desktop text-xl"></i></div>
+                            <h3 class="text-2xl font-black text-right">مركز التحكم</h3>
+                        </div>
+                        <button onclick="toggleZoom()" id="zoom-btn" class="bg-white/10 px-5 py-2.5 rounded-xl font-bold hover:bg-white/20 transition text-sm">توسيع</button>
+                    </div>
+
+                    <div id="dash-tabs" class="hidden lg:flex gap-4 mb-8 overflow-x-auto pb-2 custom-scrollbar">
+                        <button onclick="switchTab('start-lecture')" id="tab-start-lecture" class="tab-btn px-6 py-3 rounded-2xl text-xs font-black transition-all tab-active">ابدأ المحاضرة</button>
+                        <button onclick="switchTab('check-attendance')" id="tab-check-attendance" class="tab-btn px-6 py-3 rounded-2xl text-xs font-black transition-all text-gray-400">الحضور</button>
+                        <button onclick="switchTab('health')" id="tab-health" class="tab-btn px-6 py-3 rounded-2xl text-xs font-black transition-all text-gray-400">الصحة</button>
+                        <button onclick="switchTab('exams')" id="tab-exams" class="tab-btn px-6 py-3 rounded-2xl text-xs font-black transition-all text-gray-400">المراقبة</button>
+                    </div>
+
+                    <div id="content-start-lecture" class="fade-in space-y-6">
+                        <div class="bg-white/5 p-6 rounded-3xl border border-white/10">
+                            <h4 class="text-sm font-bold text-accent mb-6">إعداد البث المباشر</h4>
+                            <button onclick="simulateLectureStart()" id="lecture-btn" class="w-full bg-primary hover:bg-blue-600 text-white py-5 rounded-[2rem] font-black text-lg transition-all flex items-center justify-center gap-3">
+                                <i class="fa-solid fa-play"></i> ابدأ البث الآن
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="content-check-attendance" class="hidden fade-in space-y-3">
+                        <div class="bg-black/20 p-3 rounded-xl border border-green-500/20 flex items-center justify-between text-xs">
+                            <span>نصري</span><span class="text-green-400">حاضر ✅</span>
+                        </div>
+                        <div class="bg-black/20 p-3 rounded-xl border border-green-500/20 flex items-center justify-between text-xs">
+                            <span>عبدالرحمن</span><span class="text-green-400">حاضر ✅</span>
+                        </div>
+                        <div class="bg-red-500/10 p-3 rounded-xl border border-red-500/20 flex items-center justify-between text-xs">
+                            <span>عبدالحليم</span><span class="text-red-400">غائب ❌</span>
+                        </div>
+                    </div>
+
+                    <div id="content-health" class="hidden fade-in space-y-6 text-right">
+                        <div class="bg-white/5 p-6 rounded-3xl border border-white/10">
+                            <div class="text-3xl font-black text-white">85% <span class="text-xs text-green-400 font-normal mr-2">جلسة مثالية</span></div>
+                            <div class="w-full h-1.5 bg-slate-800 rounded-full mt-4 overflow-hidden"><div id="posture-bar" class="h-full bg-primary w-[85%]"></div></div>
+                        </div>
+                    </div>
+
+                    <div id="content-exams" class="hidden fade-in space-y-3 text-right">
+                         <div class="bg-red-500/20 border border-red-500/30 p-3 rounded-2xl flex items-center justify-between border-2">
+                            <div><h5 class="text-xs font-bold text-red-100 text-right">عبدالحليم</h5><p class="text-[8px] text-red-300">تم رصد ورقة خارجية</p></div>
+                            <span class="text-[8px] bg-red-600 text-white px-2 py-0.5 rounded-full font-black uppercase">غش 🔥</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- واجهة الطالب (Student Screen) -->
+    <section id="student-screen" class="py-24 bg-slate-100 overflow-hidden text-right">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl lg:text-6xl font-black text-dark tracking-tighter">شاشة الطالب <span class="text-primary">الذكية</span></h2>
+                <p class="text-gray-500 mt-4">واجهة تفاعلية توفر جميع الخدمات التعليمية داخل مساحة العمل.</p>
+            </div>
+            <div class="flex justify-center scale-90 sm:scale-100">
+                <div class="bg-dark p-3 rounded-[3.5rem] shadow-2xl border-[12px] border-slate-800 relative w-full max-w-4xl aspect-[16/10]">
+                    <div class="bg-slate-900 w-full h-full rounded-[2.5rem] overflow-hidden flex relative shadow-inner">
+                        <div class="w-20 bg-black/40 border-l border-white/5 flex flex-col items-center py-8 gap-6 z-20">
+                            <button onclick="switchStudentTab('stu-attendance')" id="tab-stu-attendance" class="stu-icon-btn w-12 h-12 rounded-2xl flex items-center justify-center text-gray-500 transition-all stu-icon-active"><i class="fa-solid fa-id-card-clip text-xl"></i></button>
+                            <button onclick="switchStudentTab('stu-lectures')" id="tab-stu-lectures" class="stu-icon-btn w-12 h-12 rounded-2xl flex items-center justify-center text-gray-500 transition-all"><i class="fa-solid fa-person-chalkboard text-xl"></i></button>
+                            <button onclick="switchStudentTab('stu-ask-teacher')" id="tab-stu-ask-teacher" class="stu-icon-btn w-12 h-12 rounded-2xl flex items-center justify-center text-gray-500 transition-all"><i class="fa-solid fa-user-tie text-xl"></i></button>
+                            <button onclick="switchStudentTab('stu-answer')" id="tab-stu-answer" class="stu-icon-btn w-12 h-12 rounded-2xl flex items-center justify-center text-gray-500 transition-all"><i class="fa-solid fa-pen-to-square text-xl"></i></button>
+                            <button onclick="switchStudentTab('stu-exit')" id="tab-stu-exit" class="mt-auto stu-icon-btn w-12 h-12 rounded-2xl flex items-center justify-center text-red-500/50 transition-all"><i class="fa-solid fa-door-open text-xl"></i></button>
+                        </div>
+                        <div class="flex-1 flex flex-col overflow-hidden bg-slate-900">
+                            <div class="h-16 bg-black/20 flex justify-between items-center px-8 border-b border-white/5 text-white">
+                                <span class="font-bold text-sm">نصري بشير | CH-07</span>
+                                <div id="stu-live-badge" class="hidden text-[8px] bg-red-600 px-2 py-0.5 rounded-full font-black animate-pulse">LIVE STREAM</div>
+                            </div>
+                            <div class="flex-1 p-10 overflow-y-auto custom-scrollbar text-white">
+                                <div id="content-stu-attendance" class="fade-in text-center"><h4 class="text-3xl font-black mb-4">حاضر اليوم</h4><p class="text-green-400">تم تسجيل حضورك بنجاح عبر الكرسي.</p></div>
+                                <div id="content-stu-lectures" class="hidden fade-in text-center"><h4 class="text-3xl font-black mb-6">المحاضرة المباشرة</h4><div id="stu-lecture-view" class="aspect-video bg-black rounded-3xl flex items-center justify-center border border-white/5 shadow-2xl text-gray-700">المعلم لم يبدأ البث بعد...</div></div>
+                                <div id="content-stu-ask-teacher" class="hidden fade-in text-right space-y-4"><h4 class="text-3xl font-black">اسأل الأستاذ</h4><textarea class="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white text-sm h-32 text-right" placeholder="اكتب سؤالك هنا..."></textarea><button class="w-full bg-primary py-4 rounded-xl font-bold">إرسال</button></div>
+                                <div id="content-stu-answer" class="hidden fade-in text-center"><h4 class="text-3xl font-black text-orange-400 mb-8">اختبار سريع</h4><div class="p-8 bg-white/5 rounded-3xl border border-white/5"><p class="mb-6 font-bold">ما هو ناتج 5 + 5 × 2 ؟</p><div class="flex gap-4 justify-center"><button class="bg-white/10 px-8 py-3 rounded-xl hover:bg-primary transition">20</button><button class="bg-primary px-8 py-3 rounded-xl">15</button></div></div></div>
+                                <div id="content-stu-exit" class="hidden fade-in text-center"><h4 class="text-3xl font-black text-red-400 mb-6">طلب خروج</h4><div class="grid grid-cols-2 gap-4"><button class="bg-white/5 p-8 rounded-3xl font-bold hover:bg-red-500/10 transition">دورة مياه</button><button class="bg-white/5 p-8 rounded-3xl font-bold hover:bg-red-500/10 transition">العيادة</button></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- فريق العمل -->
+    <section id="team" class="py-24 bg-white text-center border-t border-gray-100">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-4xl lg:text-6xl font-black text-dark mb-20 tracking-tighter text-center">فريق <span class="text-secondary">الطلاب المبتكرين</span></h2>
+            
+            <!-- بطاقة المشرف -->
+            <div class="mb-20">
+                <div class="inline-flex items-center gap-8 bg-slate-50 border border-gray-200 p-10 rounded-[4rem] shadow-xl transform hover:scale-105 transition-all duration-500">
+                    <div class="w-24 h-24 bg-gradient-to-br from-primary to-secondary text-white rounded-full flex items-center justify-center text-5xl shadow-xl"><i class="fa-solid fa-user-tie"></i></div>
+                    <div class="text-right border-r-4 border-primary/20 pr-8 text-right">
+                        <span class="block text-primary font-black mb-1 uppercase tracking-widest text-sm">إشراف الدكتور</span>
+                        <h3 class="text-4xl font-black text-dark leading-none">مصطفى عمر محمد</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شبكة الطلاب المطورين والمصممين السبعة -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="bg-slate-50 rounded-[3rem] p-8 border border-gray-100 shadow-sm hover:shadow-2xl hover:bg-white transition-all text-center">
+                    <div class="w-20 h-20 mx-auto bg-blue-100 rounded-[2rem] flex items-center justify-center text-3xl font-black text-blue-600 mb-6 shadow-inner">ن</div>
+                    <h4 class="font-black text-dark text-xl mb-1">نصري</h4>
+                    <p class="text-blue-600 text-[10px] font-black uppercase mb-4">قائد الفريق ومصمم</p>
+                </div>
+                <div class="bg-slate-50 rounded-[3rem] p-8 border border-gray-100 shadow-sm hover:shadow-2xl hover:bg-white transition-all text-center">
+                    <div class="w-20 h-20 mx-auto bg-purple-100 rounded-[2rem] flex items-center justify-center text-3xl font-black text-purple-600 mb-6 shadow-inner">ع</div>
+                    <h4 class="font-black text-dark text-xl mb-1">علي</h4>
+                    <p class="text-purple-600 text-[10px] font-black uppercase mb-4">مطور ذكاء اصطناعي</p>
+                </div>
+                <div class="bg-slate-50 rounded-[3rem] p-8 border border-gray-100 shadow-sm hover:shadow-2xl hover:bg-white transition-all text-center">
+                    <div class="w-20 h-20 mx-auto bg-cyan-100 rounded-[2rem] flex items-center justify-center text-3xl font-black text-cyan-600 mb-6 shadow-inner">ع</div>
+                    <h4 class="font-black text-dark text-xl mb-1">عبدالحليم</h4>
+                    <p class="text-cyan-600 text-[10px] font-black uppercase mb-4">مهندس هاردوير</p>
+                </div>
+                <div class="bg-slate-50 rounded-[3rem] p-8 border border-gray-100 shadow-sm hover:shadow-2xl hover:bg-white transition-all text-center">
+                    <div class="w-20 h-20 mx-auto bg-emerald-100 rounded-[2rem] flex items-center justify-center text-3xl font-black text-emerald-600 mb-6 shadow-inner">ع</div>
+                    <h4 class="font-black text-dark text-xl mb-1">عبدالرحمن</h4>
+                    <p class="text-emerald-600 text-[10px] font-black uppercase mb-4">مطور برمجيات</p>
+                </div>
+                <div class="bg-slate-50 p-8 rounded-[3rem] shadow-sm hover:shadow-xl transition-all border border-gray-100 text-center">
+                    <div class="w-20 h-20 mx-auto bg-orange-100 rounded-3xl flex items-center justify-center text-3xl font-black text-orange-600 mb-6 shadow-inner">م</div>
+                    <h4 class="font-black text-dark text-xl mb-1 text-center">مسعود</h4>
+                    <p class="text-orange-600 text-[10px] font-black uppercase">أخصائي تجربة مستخدم</p>
+                </div>
+                <div class="bg-slate-50 p-8 rounded-[3rem] shadow-sm hover:shadow-xl transition-all border border-gray-100 text-center">
+                    <div class="w-20 h-20 mx-auto bg-rose-100 rounded-3xl flex items-center justify-center text-3xl font-black text-rose-600 mb-6 shadow-inner">ب</div>
+                    <h4 class="font-black text-dark text-xl mb-1 text-center">بشير</h4>
+                    <p class="text-rose-600 text-[10px] font-black uppercase">مطور واجهات</p>
+                </div>
+                <div class="bg-slate-50 p-8 rounded-[3rem] shadow-sm hover:shadow-xl transition-all border border-gray-100 text-center">
+                    <div class="w-20 h-20 mx-auto bg-indigo-100 rounded-3xl flex items-center justify-center text-3xl font-black text-indigo-600 mb-6 shadow-inner">ع</div>
+                    <h4 class="font-black text-dark text-xl mb-1 text-center">عبدالله</h4>
+                    <p class="text-indigo-600 text-[10px] font-black uppercase">أخصائي جودة</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- تواصل معنا -->
+    <section id="contact" class="py-24 bg-slate-50 border-t border-gray-100 text-center">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-4xl lg:text-6xl font-black text-dark mb-16 text-center">تواصل <span class="text-primary">معنا</span></h2>
+            <div class="grid lg:grid-cols-3 gap-8 text-center">
+                <div class="bg-white p-10 rounded-[3rem] shadow-xl border border-gray-100 group hover:bg-primary transition-all duration-500">
+                    <div class="w-16 h-16 bg-blue-100 text-primary rounded-2xl flex items-center justify-center text-2xl mb-6 mx-auto group-hover:bg-white/20 group-hover:text-white transition"><i class="fa-solid fa-phone-volume"></i></div>
+                    <h3 class="text-xl font-black text-dark mb-2 group-hover:text-white">الهاتف</h3>
+                    <p class="text-gray-500 group-hover:text-blue-100" dir="ltr">+971 50 123 4567</p>
+                </div>
+                <div class="bg-white p-10 rounded-[3rem] shadow-xl border border-gray-100 group hover:bg-secondary transition-all duration-500">
+                    <div class="w-16 h-16 bg-purple-100 text-secondary rounded-2xl flex items-center justify-center text-2xl mb-6 mx-auto group-hover:bg-white/20 group-hover:text-white transition"><i class="fa-solid fa-envelope"></i></div>
+                    <h3 class="text-xl font-black text-dark mb-2 group-hover:text-white text-center">البريد</h3>
+                    <p class="text-gray-500 group-hover:text-purple-100">info@edusmart.ae</p>
+                </div>
+                <div class="bg-white p-10 rounded-[3rem] shadow-xl border border-gray-100 group hover:bg-accent transition-all duration-500">
+                    <div class="w-16 h-16 bg-cyan-100 text-accent rounded-2xl flex items-center justify-center text-2xl mb-6 mx-auto group-hover:bg-white/20 group-hover:text-white transition"><i class="fa-solid fa-location-dot"></i></div>
+                    <h3 class="text-xl font-black text-dark mb-2 group-hover:text-white">المقر</h3>
+                    <p class="text-gray-500 group-hover:text-cyan-50">دبي، مجمع الابتكار</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- باقة الشراء -->
+    <section id="order" class="py-24 bg-white border-t border-gray-100 text-center">
+        <div class="max-w-5xl mx-auto px-6 text-right">
+            <div class="bg-dark rounded-[4rem] p-12 lg:p-20 text-white relative overflow-hidden shadow-2xl">
+                <h2 class="text-4xl lg:text-6xl font-black mb-6 text-accent text-right">باقة الفصل المتكامل</h2>
+                <p class="text-gray-400 text-lg mb-8 text-right">تجهيز 10 كراسي بشاشات مدمجة مع نظام المراقبة المركزي.</p>
+                <div class="text-5xl font-black mb-8 text-right">2,500 <span class="text-xl text-gray-500 font-bold uppercase">درهم</span></div>
+                <button class="w-full bg-white text-dark py-5 rounded-3xl font-black text-xl hover:bg-primary transition shadow-2xl">اطلب الآن</button>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-dark py-12 text-center text-white/50 text-[10px] sm:text-xs border-t border-white/5">
+        &copy; 2024 جميع الحقوق محفوظة لشركة EduSmart للتقنيات التعليمية
+    </footer>
+
+    <script>
+        let isZoomed = false;
+
+        function toggleZoom() {
+            const simChair = document.getElementById('sim-chair');
+            const simDash = document.getElementById('sim-dash');
+            const dashTabs = document.getElementById('dash-tabs');
+            const zoomBtn = document.getElementById('zoom-btn');
+            if (!simChair || !simDash || !dashTabs || !zoomBtn) return;
+            if (!isZoomed) {
+                simChair.classList.add('hidden');
+                simDash.classList.replace('lg:col-span-1', 'lg:col-span-2');
+                simDash.classList.add('scale-105');
+                dashTabs.classList.remove('hidden');
+                zoomBtn.innerHTML = 'تصغير';
+                isZoomed = true;
+            } else {
+                simChair.classList.remove('hidden');
+                simDash.classList.remove('lg:col-span-2', 'scale-105');
+                dashTabs.classList.add('hidden');
+                zoomBtn.innerHTML = 'توسيع';
+                isZoomed = false;
+                switchTab('start-lecture');
+            }
+        }
+
+        function switchTab(tabId) {
+            const tabs = ['health', 'exams', 'start-lecture', 'check-attendance'];
+            tabs.forEach(id => {
+                const content = document.getElementById('content-' + id);
+                const btn = document.getElementById('tab-' + id);
+                if (content) content.classList.add('hidden');
+                if (btn) btn.classList.remove('tab-active', 'text-white');
+                if (btn) btn.classList.add('text-gray-400');
+            });
+            const activeContent = document.getElementById('content-' + tabId);
+            const activeBtn = document.getElementById('tab-' + tabId);
+            if (activeContent) activeContent.classList.remove('hidden');
+            if (activeBtn) { activeBtn.classList.add('tab-active'); activeBtn.classList.remove('text-gray-400'); }
+        }
+
+        function switchStudentTab(tabId) {
+            const tabs = ['stu-attendance', 'stu-lectures', 'stu-ask-teacher', 'stu-answer', 'stu-exit'];
+            tabs.forEach(id => {
+                const content = document.getElementById('content-' + id);
+                const btn = document.getElementById('tab-' + id);
+                if (content) content.classList.add('hidden');
+                if (btn) btn.classList.remove('stu-icon-active');
+            });
+            const activeContent = document.getElementById('content-' + tabId);
+            const activeBtn = document.getElementById('tab-' + tabId);
+            if (activeContent) activeContent.classList.remove('hidden');
+            if (activeBtn) { activeBtn.classList.add('stu-icon-active'); }
+        }
+
+        function simulateLectureStart() {
+            const btn = document.getElementById('lecture-btn');
+            if (btn.innerText.includes('ابدأ')) {
+                btn.innerHTML = '<i class="fa-solid fa-stop"></i> إيقاف البث الآن';
+                btn.classList.replace('bg-primary', 'bg-red-600');
+                document.getElementById('stu-live-badge').classList.remove('hidden');
+                document.getElementById('stu-lecture-view').innerHTML = '<i class="fa-solid fa-play text-7xl text-primary animate-pulse"></i><p class="text-xs mt-4">جاري البث...</p>';
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-play"></i> ابدأ البث الآن';
+                btn.classList.replace('bg-red-600', 'bg-primary');
+                document.getElementById('stu-live-badge').classList.add('hidden');
+                document.getElementById('stu-lecture-view').innerHTML = 'المعلم لم يبدأ البث بعد...';
+            }
+        }
+
+        function startSequence() {
+            const discover = document.getElementById('discover');
+            if (discover) discover.scrollIntoView({ behavior: 'smooth' });
+            setTimeout(() => toggleZoom(), 1000);
+        }
+
+        function simulateSmartDashboard() {
+            const postureBar = document.getElementById('posture-bar');
+            if (!postureBar) return;
+            setInterval(() => {
+                const posture = Math.floor(Math.random() * 35) + 65; 
+                if(postureBar) postureBar.style.width = posture + '%';
+            }, 4000);
+        }
+        document.addEventListener("DOMContentLoaded", simulateSmartDashboard);
+    </script>
+</body>
+</html>
